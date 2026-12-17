@@ -44,3 +44,5 @@ img.picture{display:block;height:auto;object-fit:cover;background:none}article i
 .cheru .regions a,.rekha .regions a{display:grid;grid-template-columns:175px auto;align-items:center;font-size:16px}
 .desam .regions section{border-radius:0;border-width:0 1px 0 0}
 }
+.picture.drawn{background-image:url(reportage.jpg);background-size:303% 303%;background-repeat:no-repeat;background-color:#ddd;aspect-ratio:1.5}.regions a .picture.drawn{width:100%;margin:0 auto 14px;border-radius:6px;float:none}.picture.drawn+figcaption{margin:12px auto 28px;text-align:center}.regions a:has(.drawn){display:block}.regions .drawn{max-width:550px}article .prose p{margin:1.2em 0}
+.picture.drawn.subject{background-image:url(topics.jpg);background-size:405% 405%}

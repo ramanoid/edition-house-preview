@@ -7,21 +7,54 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: preview
-  cancel-in-progress: false
 jobs:
+  reports:
+    if: github.event_name != 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        region: [kerala, india, world]
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash model.sh
+      - run: python3 newsroom.py ${{ matrix.region }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.region }}
+          path: ${{ matrix.region }}.json
+          retention-days: 1
   deploy:
+    needs: reports
+    if: always() && !cancelled()
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: preview
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
-      - name: Refresh Malayalam news across 20 portals
-        run: python3 refresh.py
+      - uses: actions/download-artifact@v4
+        if: github.event_name != 'push'
+        with:
+          pattern: report-*
+          path: inputs
+          merge-multiple: true
+      - name: Preserve earlier article URLs and render internal stories
+        run: |
+          code=$(curl -sSL --retry 3 --max-time 45 -w '%{http_code}' -o last.json "https://ramanoid.github.io/edition-house-preview/archive.json?run=$GITHUB_RUN_ID")
+          if [ "$code" = 200 ]; then mv last.json previous.json; elif [ "$code" != 404 ]; then exit 1; fi
+          node reader.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
