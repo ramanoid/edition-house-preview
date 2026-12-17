@@ -58,4 +58,6 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      - name: Allow Pages artifact indexing
+        run: sleep 8
       - uses: actions/deploy-pages@v4
