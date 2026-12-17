@@ -36,7 +36,8 @@ def feed(cfg):
    if host=='www.mathrubhumi.com':cat=next((k for k in REGIONS if u.path.startswith('/news/'+k+'/')),None)
    when=parsedate_to_datetime(x.findtext('pubDate')).astimezone(IST)
    if cat and 12<=len(title)<=205 and re.search('[അ-ൿ]',title) and timedelta(minutes=-5)<=now-when<timedelta(hours=48):
-    out.append(dict(cat=cat,title=title,url=url,source=source,at=int(when.timestamp())))
+    from newsroom import clean
+    out.append(dict(cat=cat,title=title,url=url,source=source,at=int(when.timestamp()),body=clean(x.findtext('{http://purl.org/rss/1.0/modules/content/}encoded'))))
   except (TypeError,AttributeError,ValueError,OverflowError):continue
  print(host,len(out));return out
 def select(rows,k):
