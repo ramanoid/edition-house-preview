@@ -16,7 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - run: bash model.sh
-      - run: python3 newsroom.py ${{ matrix.region }}
+      - run: LIMIT=1 python3 newsroom.py ${{ matrix.region }}
       - uses: actions/upload-artifact@v4
         with:
           name: report-${{ matrix.region }}
