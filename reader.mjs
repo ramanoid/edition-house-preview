@@ -101,3 +101,9 @@ writeFileSync('site/archive.json',JSON.stringify(archive))
 const summary={updated:new Date().toISOString(),run:process.env.GITHUB_RUN_ID,accepted:incoming.filter(r=>seen.has(r.id)).length,counts:digestRecords,archive:archive.length,individualEditions:archive.reduce((n,r)=>n+Object.keys(r.editions||{}).length,0),sites:brands.length}
 console.log(summary)
 writeFileSync('site/refresh.json',JSON.stringify(summary))
+// Direct URL list for crawlers that cannot process the sitemap index.
+if(existsSync('site/sitemap.xml')){
+ const start='https://ramanoid.github.io/edition-house-preview/'
+ const entries=brands.map(([slug])=>read('site/'+slug+'/sitemap.xml').split(/<urlset[^>]*>/)[1].split('</urlset>')[0])
+ writeFileSync('site/pages.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+start+'</loc></url>'+entries.join('')+'</urlset>')
+}
