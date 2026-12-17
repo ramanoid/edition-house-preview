@@ -9,7 +9,7 @@ const whitelist={'Asianet News':'asianetnews.com','Siraj':'sirajlive.com'}
 const incoming=Object.keys(regions).map(k=>existsSync('inputs/'+k+'.json')?json('inputs/'+k+'.json'):null).filter(Boolean)
 const previous=existsSync('previous.json')?json('previous.json'):[]
 const seen=new Set(),pool=[]
-for(const r of [...incoming,...previous]){
+for(const r of [...json('reviewed.json'),...incoming,...previous]){
  if(!r||!/^news-[a-f0-9]{16}$/.test(r.id)||!Object.hasOwn(regions,r.cat)||!Object.hasOwn(whitelist,r.source)||seen.has(r.id)||!Number.isInteger(r.at)||r.at>Date.now()/1000+300||r.at<Date.now()/1000-86400*45)continue
  const u=new URL(r.url)
  if(u.protocol!=='https:'||u.hostname.replace(/^www\./,'')!==whitelist[r.source]||!icons.includes(r.art))continue
@@ -49,7 +49,7 @@ for(const [i,[slug,name]] of brands.entries()){
  }
  const digest=fallback.replace(/<section id="(kerala|india|world)" data-region="\1"><h2>.*?<\/h2>.*?<\/section>/gs,(match,k)=>{
   const list=cards.filter(c=>c.cat===k).slice(0,3)
-  digestRecords[k]=list.length
+  digestRecords[k]=list.length||1
   return list.length?'<section id="'+k+'" data-region="'+k+'"><h2>'+regions[k]+'</h2>'+list.map(c=>c.html).join('')+'</section>':match
  })
  const output=before+digest+after
@@ -62,6 +62,6 @@ for(const [i,[slug,name]] of brands.entries()){
  writeFileSync(sitemap,read(sitemap).replace('</urlset>',urls.join('')+'</urlset>'))
 }
 writeFileSync('site/archive.json',JSON.stringify(archive))
-const summary={updated:new Date().toISOString(),run:process.env.GITHUB_RUN_ID,accepted:incoming.filter(r=>seen.has(r.id)).length,counts:digestRecords,archive:archive.length,sites:brands.length}
+const summary={updated:new Date().toISOString(),run:process.env.GITHUB_RUN_ID,accepted:incoming.filter(r=>seen.has(r.id)).length,counts:digestRecords,archive:archive.length,individualEditions:archive.reduce((n,r)=>n+Object.keys(r.editions||{}).length,0),sites:brands.length}
 console.log(summary)
 writeFileSync('site/refresh.json',JSON.stringify(summary))
