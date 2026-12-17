@@ -1,0 +1,22 @@
+name: Check Malayalam article generation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash model.sh
+      - run: |
+          python3 - <<'PY'
+          import json,urllib.request
+          prompt="Write an original Malayalam news report based only on these facts, never add speculation. Output JSON headline and three paragraphs. Facts: The Kerala state supplyco seasonal trade fair runs until December 31. Groceries and subsidised goods will be discounted. The state-level event venue is EK Nayanar Park, East Fort, Thiruvananthapuram. Offers are available in district centres and selected taluk stores. Source: Asianet News."
+          data=dict(messages=[dict(role='user',content=prompt)],max_tokens=600,temperature=0.2,response_format=dict(type='json_object'))
+          obj=json.load(urllib.request.urlopen(urllib.request.Request('http://localhost:8107/v1/chat/completions',json.dumps(data).encode(),{'Content-Type':'application/json'})))
+          print(obj['choices'][0]['message']['content'],obj.get('timings'))
+          PY
